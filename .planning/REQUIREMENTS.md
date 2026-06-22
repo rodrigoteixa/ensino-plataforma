@@ -122,13 +122,46 @@ Which phases cover which requirements. Populated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| (to be filled by roadmapper) | — | Pending |
+| AUTH-01 | Phase 1 — Foundation | Pending |
+| AUTH-02 | Phase 1 — Foundation | Pending |
+| AUTH-03 | Phase 1 — Foundation | Pending |
+| AUTH-04 | Phase 1 — Foundation | Pending |
+| AUTH-05 | Phase 1 — Foundation | Pending |
+| INFRA-01 | Phase 1 — Foundation | Pending |
+| PROD-01 | Phase 2 — Producer Onboarding | Pending |
+| PROD-02 | Phase 2 — Producer Onboarding | Pending |
+| PROD-03 | Phase 2 — Producer Onboarding | Pending |
+| PROD-04 | Phase 2 — Producer Onboarding | Pending |
+| PROD-05 | Phase 2 — Producer Onboarding | Pending |
+| PROD-06 | Phase 2 — Producer Onboarding | Pending |
+| CRSE-01 | Phase 3 — Course Authoring & Moderation | Pending |
+| CRSE-02 | Phase 3 — Course Authoring & Moderation | Pending |
+| CRSE-03 | Phase 3 — Course Authoring & Moderation | Pending |
+| CRSE-04 | Phase 3 — Course Authoring & Moderation | Pending |
+| CRSE-05 | Phase 3 — Course Authoring & Moderation | Pending |
+| ADM-02 | Phase 3 — Course Authoring & Moderation | Pending |
+| PAY-01 | Phase 4 — Checkout & Payments | Pending |
+| PAY-02 | Phase 4 — Checkout & Payments | Pending |
+| PAY-03 | Phase 4 — Checkout & Payments | Pending |
+| PAY-04 | Phase 4 — Checkout & Payments | Pending |
+| PAY-05 | Phase 4 — Checkout & Payments | Pending |
+| BILL-01 | Phase 5 — Billing & Payout | Pending |
+| BILL-02 | Phase 5 — Billing & Payout | Pending |
+| BILL-03 | Phase 5 — Billing & Payout | Pending |
+| LRN-01 | Phase 6 — Members Area, Learning & Compliance | Pending |
+| LRN-02 | Phase 6 — Members Area, Learning & Compliance | Pending |
+| LRN-03 | Phase 6 — Members Area, Learning & Compliance | Pending |
+| LRN-04 | Phase 6 — Members Area, Learning & Compliance | Pending |
+| ADM-01 | Phase 6 — Members Area, Learning & Compliance | Pending |
+| LGPD-01 | Phase 6 — Members Area, Learning & Compliance | Pending |
+| LGPD-02 | Phase 6 — Members Area, Learning & Compliance | Pending |
+| INFRA-02 | Phase 6 — Members Area, Learning & Compliance | Pending |
 
 **Coverage:**
 - v1 requirements: 30 total
-- Mapped to phases: 0 (pending roadmap)
-- Unmapped: 30 ⚠️
+- Mapped to phases: 30 ✓
+- Unmapped: 0 ✓
 
 ---
 *Requirements defined: 2026-06-22*
-*Last updated: 2026-06-22 after initial definition*
+*Last updated: 2026-06-22 — traceability table populated after roadmap creation*
