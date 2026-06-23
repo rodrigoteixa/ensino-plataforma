@@ -50,6 +50,14 @@ export class FakeUserRepository implements IUserRepository {
     this.byId.set(user.id, user)
     return user
   }
+
+  async updatePassword(userId: string, passwordHash: string): Promise<void> {
+    const user = this.byId.get(userId)
+    if (user) {
+      user.passwordHash = passwordHash
+      this.byEmail.set(user.email.toLowerCase(), user)
+    }
+  }
 }
 
 export class FakeSessionRepository implements ISessionRepository {

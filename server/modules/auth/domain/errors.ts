@@ -19,6 +19,13 @@ export const AuthErrors = {
     message: 'Invalid email or password',
     kind: 'UNAUTHORIZED',
   }),
+  resetTokenInvalid: (): AppError => ({
+    // Single, opaque error for missing/expired/used tokens — does NOT reveal
+    // which condition failed (no oracle for token state, threat T-04-02).
+    code: 'RESET_TOKEN_INVALID',
+    message: 'This password reset link is invalid or has expired',
+    kind: 'UNAUTHORIZED',
+  }),
   notAuthenticated: (): AppError => ({
     code: 'NOT_AUTHENTICATED',
     message: 'Authentication required',

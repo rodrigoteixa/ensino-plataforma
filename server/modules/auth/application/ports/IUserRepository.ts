@@ -8,4 +8,6 @@ export interface IUserRepository {
   // Allowlist: only name/email/passwordHash — never the raw request body
   // (mass-assignment protection, threat T-01-02).
   create(data: { name: string; email: string; passwordHash: string }): Promise<UserEntity>
+  // Set a user's password hash (used by the password-reset confirm flow, AUTH-03).
+  updatePassword(userId: string, passwordHash: string): Promise<void>
 }
