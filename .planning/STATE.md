@@ -3,12 +3,12 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: Ready to execute
-last_updated: "2026-06-23T20:31:17.399Z"
+last_updated: "2026-06-23T21:18:09.382Z"
 progress:
   total_phases: 6
   completed_phases: 0
   total_plans: 4
-  completed_plans: 0
+  completed_plans: 1
   percent: 0
 ---
 
@@ -33,13 +33,14 @@ progress:
 | Field | Value |
 |-------|-------|
 | **Current Phase** | 1 — Foundation |
-| **Current Plan** | None (not started) |
-| **Phase Status** | Not started |
-| **Overall Progress** | 0/6 phases complete |
+| **Current Plan** | 2 of 4 (plan 01 complete) |
+| **Phase Status** | In Progress |
+| **Overall Progress** | 0/6 phases complete (1/4 Phase-1 plans) |
 
 ```
 Progress: [░░░░░░░░░░░░░░░░░░░░] 0%
-Phase:    1 ▸ 2 ▸ 3 ▸ 4 ▸ 5 ▸ 6
+Phase: 01 (foundation) — EXECUTING [███░░░░░░░] 25%
+Plan: 2 of 4
 ```
 
 ---
@@ -62,11 +63,12 @@ Phase:    1 ▸ 2 ▸ 3 ▸ 4 ▸ 5 ▸ 6
 | Metric | Value |
 |--------|-------|
 | Phases complete | 0/6 |
-| Plans complete | 0/? |
-| Requirements shipped | 0/30 |
-| Session count | 1 |
+| Plans complete | 1/4 (Phase 1) |
+| Requirements shipped | 2/30 (AUTH-01, AUTH-02) |
+| Session count | 2 |
 
 ---
+| Phase 01 P01 | 18min | 4 tasks | 36 files |
 
 ## Accumulated Context
 
@@ -108,7 +110,16 @@ Phase:    1 ▸ 2 ▸ 3 ▸ 4 ▸ 5 ▸ 6
 
 ### Blockers
 
-None currently.
+- **Live DB verification deferred (Plan 01-01 Task 3):** Docker unavailable and the local Postgres on :5432 rejects known credentials, so `prisma migrate dev` + seed were NOT executed. Schema/seed are authored, validated, and runnable. Resolve by running `docker compose up -d` + `npm run db:migrate && npm run db:seed` on a machine with Docker before relying on Phase-1 DB state.
+
+### Decisions from Plan 01-01 (Walking Skeleton)
+
+- **npm, not pnpm** (pnpm unavailable; RESEARCH-sanctioned fallback). npm scripts: db:migrate/db:seed/db:deploy.
+- **Prisma 7 driver-adapter pattern**: `datasource.url` removed → connection URL lives in `prisma.config.ts`; `PrismaClient` constructed with `@prisma/adapter-pg`.
+- **Result<T, AppError>** kernel + `resultToResponse` http mapper established for all later phases (D-15).
+- **Host-only session cookie** (no `domain=`, HttpOnly, SameSite=Lax, Secure in prod) for per-store isolation (D-01).
+- **Incremental schema**: live = auth+producer recut; 7-context consolidated preserved at `DOCS/schema-reference.prisma` (D-13).
+- **Stub anchor producer** seeded with placeholder taxId `00000000000000` — Phase 2 (PROD-06) must update with real fiscal data.
 
 ---
 
@@ -116,11 +127,11 @@ None currently.
 
 | Field | Value |
 |-------|-------|
-| Last session | 2026-06-22 (roadmap creation) |
-| Last action | Roadmap written — 6 phases, 30 requirements mapped |
-| Next action | `/gsd:plan-phase 1` |
+| Last session | 2026-06-23 (Phase 1 execution) |
+| Last action | Completed 01-01-PLAN.md (Walking Skeleton) — scaffold, shared kernel, signup slice, schema recut, seed authored |
+| Next action | Execute 01-02-PLAN.md (or `docker compose up -d` to verify the live DB migration/seed for plan 01) |
 
 ---
 
 *State initialized: 2026-06-22*
-*Last updated: 2026-06-22 — roadmap created, no phases started*
+*Last updated: 2026-06-23 — Plan 01-01 (Walking Skeleton) complete; AUTH-01 + write/read half of AUTH-02 shipped*
