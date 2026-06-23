@@ -6,6 +6,8 @@ import { createId } from '@paralleldrive/cuid2'
 import type { IUserRepository } from '~/server/modules/auth/application/ports/IUserRepository'
 import type { ISessionRepository } from '~/server/modules/auth/application/ports/ISessionRepository'
 import type { UserEntity } from '~/server/modules/auth/domain/entities/User'
+import type { IProducerRepository } from '~/server/modules/producer/application/ports/IProducerRepository'
+import type { ProducerEntity } from '~/server/modules/producer/domain/entities/Producer'
 
 export class FakeUserRepository implements IUserRepository {
   // Tracks the exact payload handed to create() so tests can assert the
@@ -60,6 +62,37 @@ export class FakeSessionRepository implements ISessionRepository {
 
   async deleteByToken(token: string): Promise<void> {
     this.byToken.delete(token)
+  }
+}
+
+export class FakeProducerRepository implements IProducerRepository {
+  private bySlug = new Map<string, ProducerEntity>()
+
+  constructor(seed: ProducerEntity[] = []) {
+    for (const p of seed) this.bySlug.set(p.slug, p)
+  }
+
+  async findBySlug(slug: string): Promise<ProducerEntity | null> {
+    return this.bySlug.get(slug) ?? null
+  }
+
+  async findAnchor(): Promise<ProducerEntity | null> {
+    for (const p of this.bySlug.values()) {
+      if (p.isAnchor) return p
+    }
+    return null
+  }
+}
+
+/** Convenience factory for a seeded producer entity. */
+export function makeProducer(overrides: Partial<ProducerEntity> = {}): ProducerEntity {
+  return {
+    id: createId(),
+    name: 'Loja Exemplo',
+    slug: 'loja-exemplo',
+    isAnchor: false,
+    status: 'APPROVED',
+    ...overrides,
   }
 }
 
