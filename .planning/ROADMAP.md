@@ -31,7 +31,11 @@
   3. User can reset their password by requesting an email link and completing the flow
   4. A request to `<slug>.plataforma.com.br` resolves to the correct producer context; a request to an unknown slug returns an appropriate error
   5. A super-admin (`isPlatformAdmin = true`) can access admin routes that are rejected for regular users
-**Plans**: TBD
+**Plans:** 4 plans
+  1. [ ] 01-01-PLAN.md — Walking Skeleton: scaffold + shared kernel + Prisma recut/migrate/seed + signup→dashboard slice (AUTH-01, AUTH-02)
+  2. [ ] 01-02-PLAN.md — Login + session persistence + logout + rate limiting/lockout (AUTH-02, D-09)
+  3. [ ] 01-03-PLAN.md — Subdomain middleware + session scoping + super-admin guard + producer stub (INFRA-01, AUTH-04, AUTH-05)
+  4. [ ] 01-04-PLAN.md — Password reset flow: EmailSender port + console/Resend adapters + single-use token (AUTH-03)
 **UI hint**: yes
 
 ### Phase 2: Producer Onboarding
@@ -107,7 +111,7 @@
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundation | 0/? | Not started | - |
+| 1. Foundation | 0/4 | Planned | - |
 | 2. Producer Onboarding | 0/? | Not started | - |
 | 3. Course Authoring & Moderation | 0/? | Not started | - |
 | 4. Checkout & Payments | 0/? | Not started | - |
