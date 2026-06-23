@@ -92,12 +92,16 @@ Inter via `@nuxt/fonts`. Apenas 4 tamanhos, 2 pesos.
 | Role | Size | Weight | Line Height | Uso nesta fase |
 |------|------|--------|-------------|----------------|
 | Body | 16px (1rem) | 400 (Regular) | 1.5 | Texto de campos, labels, mensagens de erro, parágrafos de apoio |
-| Label | 14px (0.875rem) | 500 (Medium) | 1.4 | Labels de formulário, texto de checkbox, links secundários |
+| Label | 14px (0.875rem) | 600 (Semibold) | 1.4 | Labels de formulário, texto de checkbox, links secundários |
 | Heading | 24px (1.5rem) | 600 (Semibold) | 1.2 | Título do Card ("Criar conta", "Entrar", "Redefinir senha") |
 | Display | 14px (0.875rem) | 400 (Regular) | 1.5 | Texto de apoio sob o heading ("Já tem conta? Faça login"), timestamps de erro |
 
-**Regra de peso:** Apenas Regular (400) e Semibold (600) em uso. O Medium (500) é restrito
-a labels de formulário para hierarquia sem adicionar um terceiro peso visual.
+**Regra de peso:** Apenas Regular (400) e Semibold (600) em uso. Nenhum terceiro peso permitido.
+Labels de formulário usam Semibold (600) para distinguir-se do texto de apoio (Display, 400)
+sem adicionar um peso intermediário — hierarquia clara com dois pesos.
+
+**Foco visual primário:** Heading do Card (24px Semibold) — primeiro elemento a chamar o olhar
+por contraste de tamanho e peso em relação ao restante do formulário.
 
 ---
 
@@ -205,7 +209,7 @@ Idioma: Português do Brasil (pt-BR). Tom: direto, sem jargão técnico.
 │  ┌─────────────────────────────┐    │
 │  │  Card (max-w-sm, shadow-md) │    │
 │  │  ─────────────────────────  │    │
-│  │  Heading (24px semibold)    │    │
+│  │  Heading (24px semibold)    │    │  ← âncora visual primária
 │  │  Subheading (14px regular)  │    │
 │  │                             │    │
 │  │  [campos do formulário]     │    │
@@ -274,4 +278,5 @@ Nenhum registro de terceiros declarado nesta fase. Gate de segurança: não apli
 
 *Phase: 1 — Foundation*
 *UI-SPEC criado: 2026-06-23*
+*UI-SPEC revisado: 2026-06-23 — corrigido peso tipográfico (Label 500→600, sistema 2 pesos: 400/600)*
 *Pesquisador: gsd-ui-researcher*
