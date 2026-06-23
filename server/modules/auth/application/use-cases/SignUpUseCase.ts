@@ -2,11 +2,11 @@
 // Pure application layer: no Prisma, no h3. Dependencies (repos, hasher) are
 // injected so the use case is unit-testable with in-memory fakes.
 import { createId } from '@paralleldrive/cuid2'
-import { ok, err, type Result } from '~/server/shared/result'
-import { AuthErrors } from '~/server/modules/auth/domain/errors'
-import type { IUserRepository } from '~/server/modules/auth/application/ports/IUserRepository'
-import type { ISessionRepository } from '~/server/modules/auth/application/ports/ISessionRepository'
-import { hashPassword } from '~/server/modules/auth/infra/hash'
+import { ok, err, type Result } from '../../../../shared/result'
+import { AuthErrors } from '../../domain/errors'
+import type { IUserRepository } from '../ports/IUserRepository'
+import type { ISessionRepository } from '../ports/ISessionRepository'
+import { hashPassword } from '../../infra/hash'
 
 const MIN_PASSWORD_LENGTH = 8
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000 // 7 days

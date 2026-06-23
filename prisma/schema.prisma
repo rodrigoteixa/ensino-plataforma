@@ -1,25 +1,24 @@
 // =============================================================================
-//  Plataforma de Ensino — Schema Prisma CONSOLIDADO (multi-produtor)
-//  Stack: Nuxt 4 / Nitro / Prisma / PostgreSQL · Clean Architecture
+//  Plataforma de Ensino — LIVE Prisma schema (Phase 1 recut: auth + producer stub)
 //
-//  Regra de fronteira entre contextos:
-//   • Relações Prisma (@relation) SÓ dentro do mesmo contexto.
-//   • Entre contextos: referência por ID solto (String) marcada com "// → ctx.Model".
-//     Nenhum join cross-schema; resolve-se por ID via repositório do outro contexto.
+//  This is the INCREMENTAL live schema (D-13). The consolidated 7-context design
+//  reference lives at DOCS/schema-reference.prisma. Each later phase adds its own
+//  models/migrations — do NOT migrate the full 7-context file in Phase 1.
 //
-//  Convenções: cuid() para IDs · dinheiro em centavos (Int) · multiSchema.
-//  Contextos: auth · producer · catalog · commerce · billing · learning · analytics
+//  multiSchema is GA since Prisma 6.13 — NO `previewFeatures` flag needed.
+//  Boundary rule: @relation only intra-context; cross-context = loose String IDs.
 // =============================================================================
 
 generator client {
-  provider        = "prisma-client-js"
-  previewFeatures = ["multiSchema"]
+  provider = "prisma-client-js"
 }
 
+// Prisma 7: connection URL moved to prisma.config.ts (datasource.url is no longer
+// supported here). The PrismaClient is constructed with the @prisma/adapter-pg
+// driver adapter (see server/shared/db.ts).
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
-  schemas  = ["auth", "producer", "catalog", "commerce", "billing", "learning", "analytics"]
+  schemas  = ["auth", "producer"]
 }
 
 // #############################################################################
@@ -31,11 +30,8 @@ model User {
   name            String
   email           String    @unique
   passwordHash    String
-  isPlatformAdmin Boolean   @default(false) // super-admin (você). "Produtor" vem de producer.ProducerMember; "aluno" é implícito.
-  emailVerified   DateTime?
-  avatarUrl       String?
-  phone           String?
-  cpf             String?   @unique
+  isPlatformAdmin Boolean   @default(false) // super-admin
+  emailVerified   DateTime? // nullable/unused em v1 (sem verificação de e-mail)
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
 
@@ -49,7 +45,7 @@ model Session {
   userId    String
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   token     String   @unique
-  scope     String?  // subdomínio/produtor ao qual a sessão está escopada (null = plataforma)
+  scope     String? // subdomínio/produtor ao qual a sessão está escopada (null = plataforma)
   expiresAt DateTime
   createdAt DateTime @default(now())
 
@@ -70,12 +66,13 @@ model PasswordReset {
 }
 
 // #############################################################################
-//  PRODUCER — marca/escola, equipe (RBAC), fiscal, KYC e conta de recebimento
+//  PRODUCER — stub mínimo (Fase 1): suficiente para resolver o apex/âncora.
+//  O modelo completo (members, branding, fiscal, KYC) entra na Fase 2.
 // #############################################################################
 
 enum PersonType {
   INDIVIDUAL // PF — CPF
-  COMPANY    // PJ — CNPJ
+  COMPANY // PJ — CNPJ
 
   @@schema("producer")
 }
@@ -91,660 +88,18 @@ enum ProducerStatus {
   @@schema("producer")
 }
 
-enum ProducerRole {
-  OWNER
-  ADMIN
-  EDITOR
-  FINANCE
-
-  @@schema("producer")
-}
-
-enum PaymentAccountStatus {
-  NONE
-  PENDING
-  UNDER_REVIEW
-  APPROVED
-  REJECTED
-
-  @@schema("producer")
-}
-
 model Producer {
-  id              String         @id @default(cuid())
-  name            String
-  slug            String         @unique // subdomínio: <slug>.plataforma.com.br
-  customDomain    String?        @unique // futuro: domínio próprio (CNAME)
-  isAnchor        Boolean        @default(false) // marca-âncora (Português de Elite)
-  personType      PersonType
-  legalName       String?        // razão social (PJ) / nome completo (PF)
-  taxId           String         @unique // CPF ou CNPJ (só dígitos)
-  status          ProducerStatus @default(DRAFT)
-  rejectionReason String?
-  approvedAt      DateTime?
-  createdAt       DateTime       @default(now())
-  updatedAt       DateTime       @updatedAt
-
-  members        ProducerMember[]
-  branding       ProducerBranding?
-  address        ProducerAddress?
-  paymentAccount ProducerPaymentAccount?
+  id           String         @id @default(cuid())
+  name         String
+  slug         String         @unique // subdomínio: <slug>.plataforma.com.br
+  customDomain String?        @unique // futuro: domínio próprio (CNAME)
+  isAnchor     Boolean        @default(false) // marca-âncora (Português de Elite)
+  personType   PersonType
+  taxId        String         @unique // CPF/CNPJ (só dígitos) — placeholder no stub
+  status       ProducerStatus @default(DRAFT)
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
 
   @@index([status])
   @@schema("producer")
-}
-
-model ProducerMember {
-  id         String       @id @default(cuid())
-  producerId String
-  producer   Producer     @relation(fields: [producerId], references: [id], onDelete: Cascade)
-  userId     String       // → auth.User
-  role       ProducerRole @default(OWNER)
-  createdAt  DateTime     @default(now())
-
-  @@unique([producerId, userId])
-  @@index([userId])
-  @@schema("producer")
-}
-
-model ProducerBranding {
-  producerId   String   @id
-  producer     Producer @relation(fields: [producerId], references: [id], onDelete: Cascade)
-  logoUrl      String?
-  faviconUrl   String?
-  primaryColor String?
-  accentColor  String?
-  updatedAt    DateTime @updatedAt
-
-  @@schema("producer")
-}
-
-model ProducerAddress {
-  producerId String   @id
-  producer   Producer @relation(fields: [producerId], references: [id], onDelete: Cascade)
-  zip        String?
-  street     String?
-  number     String?
-  complement String?
-  district   String?
-  city       String?
-  state      String?
-
-  @@schema("producer")
-}
-
-model ProducerPaymentAccount {
-  producerId       String               @id
-  producer         Producer             @relation(fields: [producerId], references: [id], onDelete: Cascade)
-  gateway          String               // "asaas"
-  gatewayAccountId String?              @unique // subconta no gateway
-  status           PaymentAccountStatus @default(NONE)
-  webhookSecret    String?
-  payoutPixKey     String?
-  rawStatus        Json?
-  updatedAt        DateTime             @updatedAt
-
-  @@schema("producer")
-}
-
-// #############################################################################
-//  CATALOG — Product (genérico) + página de venda + curso (módulos/aulas/quiz)
-// #############################################################################
-
-enum ProductType      { COURSE EBOOK MENTORSHIP COMMUNITY      @@schema("catalog") }
-enum PricingModel     { ONE_TIME SUBSCRIPTION FREE             @@schema("catalog") }
-enum SubscriptionCycle{ MONTHLY YEARLY                         @@schema("catalog") }
-enum AccessType       { LIFETIME EXPIRING                      @@schema("catalog") }
-enum ReleaseMode      { IMMEDIATE DRIP                         @@schema("catalog") }
-enum CompletionRule   { ALL_LESSONS MIN_PROGRESS PASS_ASSESSMENT @@schema("catalog") }
-enum LessonType       { VIDEO TEXT PDF QUIZ                    @@schema("catalog") }
-enum QuestionType     { SINGLE MULTIPLE TRUE_FALSE             @@schema("catalog") }
-enum VideoProvider    { NONE PANDA VIMEO YOUTUBE BUNNY SELF    @@schema("catalog") }
-
-enum ProductStatus {
-  DRAFT
-  IN_REVIEW
-  CHANGES_REQUESTED
-  PUBLISHED
-  ARCHIVED
-
-  @@schema("catalog")
-}
-
-model Product {
-  id                String        @id @default(cuid())
-  producerId        String        // → producer.Producer
-  type              ProductType
-  title             String
-  slug              String
-  subtitle          String?
-  coverUrl          String?
-  status            ProductStatus @default(DRAFT)
-  reviewNote        String?       // feedback da moderação
-  listedInMarketplace Boolean     @default(true) // aparece na vitrine central (vs só na loja do produtor)
-  // precificação
-  pricingModel      PricingModel  @default(ONE_TIME)
-  priceCents        Int           @default(0)
-  compareAtCents    Int?
-  subscriptionCents Int?
-  subscriptionCycle SubscriptionCycle?
-  accessType        AccessType    @default(LIFETIME)
-  accessDays        Int?
-  publishedAt       DateTime?
-  createdAt         DateTime      @default(now())
-  updatedAt         DateTime      @updatedAt
-
-  salesPage    ProductSalesPage?
-  outcomes     LearningOutcome[]
-  faqs         ProductFaq[]
-  instructors  ProductInstructor[]
-  courseDetail CourseDetail?
-  ebookDetail  EbookDetail?
-  categories   ProductCategory[]
-
-  @@unique([producerId, slug])
-  @@index([type, status])
-  @@index([listedInMarketplace, status]) // descoberta na vitrine central
-  @@schema("catalog")
-}
-
-// Categorias da vitrine central (descoberta global, cross-produtor)
-model Category {
-  id       String            @id @default(cuid())
-  name     String            @unique
-  slug     String            @unique
-  products ProductCategory[]
-
-  @@schema("catalog")
-}
-
-model ProductCategory {
-  productId  String
-  categoryId String
-  product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
-  category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
-
-  @@id([productId, categoryId])
-  @@schema("catalog")
-}
-
-model ProductSalesPage {
-  productId      String   @id
-  product        Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
-  headline       String?
-  summaryHtml    String?  @db.Text
-  promoVideoUrl  String?
-  targetAudience String?  @db.Text
-  requirements   String?  @db.Text
-  updatedAt      DateTime @updatedAt
-
-  @@schema("catalog")
-}
-
-model LearningOutcome {
-  id        String  @id @default(cuid())
-  productId String
-  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
-  text      String
-  position  Int
-
-  @@index([productId])
-  @@schema("catalog")
-}
-
-model ProductFaq {
-  id        String  @id @default(cuid())
-  productId String
-  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
-  question  String
-  answer    String  @db.Text
-  position  Int
-
-  @@index([productId])
-  @@schema("catalog")
-}
-
-model Instructor {
-  id         String              @id @default(cuid())
-  producerId String              // → producer.Producer
-  name       String
-  headline   String?
-  bioHtml    String?             @db.Text
-  photoUrl   String?
-  products   ProductInstructor[]
-
-  @@index([producerId])
-  @@schema("catalog")
-}
-
-model ProductInstructor {
-  productId    String
-  instructorId String
-  product      Product    @relation(fields: [productId], references: [id], onDelete: Cascade)
-  instructor   Instructor @relation(fields: [instructorId], references: [id], onDelete: Cascade)
-
-  @@id([productId, instructorId])
-  @@schema("catalog")
-}
-
-model CourseDetail {
-  productId            String         @id
-  product              Product        @relation(fields: [productId], references: [id], onDelete: Cascade)
-  releaseMode          ReleaseMode    @default(IMMEDIATE)
-  completionRule       CompletionRule @default(ALL_LESSONS)
-  minProgressPercent   Int?           // p/ MIN_PROGRESS
-  finalQuizLessonId    String?        // p/ PASS_ASSESSMENT (aula-quiz da avaliação final)
-  videoCompletePercent Int            @default(90) // % do vídeo p/ marcar auto
-  certificateEnabled   Boolean        @default(false)
-  workloadHours        Int?
-  modules              Module[]
-
-  @@schema("catalog")
-}
-
-model EbookDetail {
-  productId String  @id
-  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
-  fileUrl   String?
-  pages     Int?
-  format    String? // pdf | epub
-
-  @@schema("catalog")
-}
-
-model Module {
-  id               String       @id @default(cuid())
-  courseId         String       // → CourseDetail.productId (intra-contexto)
-  course           CourseDetail @relation(fields: [courseId], references: [productId], onDelete: Cascade)
-  title            String
-  position         Int
-  releaseAfterDays Int?         // drip: libera N dias após matrícula (null = imediato)
-  lessons          Lesson[]
-
-  @@unique([courseId, position])
-  @@index([courseId])
-  @@schema("catalog")
-}
-
-model Lesson {
-  id            String        @id @default(cuid())
-  moduleId      String
-  module        Module        @relation(fields: [moduleId], references: [id], onDelete: Cascade)
-  type          LessonType    @default(VIDEO)
-  title         String
-  slug          String
-  position      Int
-  isFreePreview Boolean       @default(false)
-  // VIDEO
-  videoProvider VideoProvider @default(NONE)
-  videoId       String?
-  videoDuration Int?
-  // TEXT / PDF
-  contentHtml   String?       @db.Text
-  pdfUrl        String?
-  // QUIZ
-  quiz          Quiz?
-  materials     Material[]
-
-  @@unique([moduleId, position])
-  @@index([moduleId])
-  @@schema("catalog")
-}
-
-model Material {
-  id       String @id @default(cuid())
-  lessonId String
-  lesson   Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
-  title    String
-  fileUrl  String
-  mimeType String?
-  fileSize Int?
-
-  @@index([lessonId])
-  @@schema("catalog")
-}
-
-model Quiz {
-  id              String         @id @default(cuid())
-  lessonId        String         @unique
-  lesson          Lesson         @relation(fields: [lessonId], references: [id], onDelete: Cascade)
-  passingScore    Int?           // % p/ aprovar (null = autoavaliação)
-  attemptsAllowed Int?           // null = ilimitado
-  questions       QuizQuestion[]
-
-  @@schema("catalog")
-}
-
-model QuizQuestion {
-  id        String       @id @default(cuid())
-  quizId    String
-  quiz      Quiz         @relation(fields: [quizId], references: [id], onDelete: Cascade)
-  statement String       @db.Text
-  type      QuestionType @default(SINGLE)
-  position  Int
-  options   QuizOption[]
-
-  @@index([quizId])
-  @@schema("catalog")
-}
-
-model QuizOption {
-  id         String       @id @default(cuid())
-  questionId String
-  question   QuizQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
-  text       String
-  isCorrect  Boolean      @default(false)
-  position   Int
-
-  @@index([questionId])
-  @@schema("catalog")
-}
-
-// #############################################################################
-//  COMMERCE — venda aluno → produtor (pedido, pagamento, cupom, reembolso)
-// #############################################################################
-
-enum OrderStatus   { PENDING PAID REFUNDED CHARGEBACK EXPIRED CANCELED @@schema("commerce") }
-enum PaymentMethod { PIX CREDIT_CARD BOLETO                            @@schema("commerce") }
-enum PaymentStatus { PENDING CONFIRMED FAILED REFUNDED CHARGEBACK      @@schema("commerce") }
-enum RefundType    { GUARANTEE MANUAL CHARGEBACK                       @@schema("commerce") }
-enum RefundStatus  { REQUESTED PROCESSING DONE FAILED                  @@schema("commerce") }
-enum CouponOwner   { PRODUCER PLATFORM                                 @@schema("commerce") }
-
-model Order {
-  id               String      @id @default(cuid())
-  buyerUserId      String      // → auth.User (aluno)
-  producerId       String      // → producer.Producer
-  status           OrderStatus @default(PENDING)
-  grossCents       Int
-  discountCents    Int         @default(0)
-  gatewayFeeCents  Int         @default(0)
-  platformFeeCents Int         @default(0) // comissão da plataforma
-  producerNetCents Int         @default(0) // líquido do produtor
-  takeRateSnapshot Decimal     @default(0) @db.Decimal(5, 2) // % no momento da venda
-  couponId         String?
-  coupon           Coupon?     @relation(fields: [couponId], references: [id])
-  paidAt           DateTime?
-  guaranteeUntil   DateTime?   // paidAt + 7 dias
-  createdAt        DateTime    @default(now())
-  updatedAt        DateTime    @updatedAt
-
-  items    OrderItem[]
-  payments Payment[]
-  refunds  Refund[]
-
-  @@index([producerId, status])
-  @@index([buyerUserId])
-  @@schema("commerce")
-}
-
-model OrderItem {
-  id         String @id @default(cuid())
-  orderId    String
-  order      Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  productId  String // → catalog.Product
-  priceCents Int
-
-  @@index([orderId])
-  @@schema("commerce")
-}
-
-model Payment {
-  id              String        @id @default(cuid())
-  orderId         String
-  order           Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  gateway         String
-  gatewayChargeId String?       @unique
-  method          PaymentMethod
-  status          PaymentStatus @default(PENDING)
-  installments    Int           @default(1)
-  amountCents     Int
-  pixQrCode       String?       @db.Text
-  pixCopyPaste    String?       @db.Text
-  boletoUrl       String?
-  rawPayload      Json?
-  paidAt          DateTime?
-  createdAt       DateTime      @default(now())
-  updatedAt       DateTime      @updatedAt
-
-  @@index([orderId])
-  @@schema("commerce")
-}
-
-model Coupon {
-  id             String      @id @default(cuid())
-  ownerType      CouponOwner @default(PRODUCER)
-  producerId     String?     // → producer.Producer (null quando PLATFORM/global)
-  fundedBy       CouponOwner @default(PRODUCER) // quem absorve o desconto
-  code           String
-  discountType   String      // percent | fixed
-  discountValue  Int
-  productId      String?     // → catalog.Product (null = todos)
-  maxRedemptions Int?
-  redemptions    Int         @default(0)
-  expiresAt      DateTime?
-  active         Boolean     @default(true)
-
-  orders Order[]
-
-  // Cupom de produtor é único por produtor; global (producerId null) exige checagem na aplicação.
-  @@unique([producerId, code])
-  @@schema("commerce")
-}
-
-model Refund {
-  id          String       @id @default(cuid())
-  orderId     String
-  order       Order        @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  type        RefundType
-  status      RefundStatus @default(REQUESTED)
-  amountCents Int
-  reason      String?
-  requestedAt DateTime     @default(now())
-  processedAt DateTime?
-
-  @@index([orderId])
-  @@schema("commerce")
-}
-
-model StudentSubscription {
-  id               String    @id @default(cuid())
-  buyerUserId      String    // → auth.User
-  producerId       String    // → producer.Producer
-  productId        String    // → catalog.Product
-  gateway          String
-  gatewaySubId     String?   @unique
-  status           String    // active | past_due | canceled
-  amountCents      Int
-  cycle            String    // monthly | yearly
-  currentPeriodEnd DateTime?
-  createdAt        DateTime  @default(now())
-
-  @@index([buyerUserId])
-  @@schema("commerce")
-}
-
-// #############################################################################
-//  BILLING — saldo/razão do produtor + cobrança SaaS da plataforma
-// #############################################################################
-
-enum LedgerType   { SALE_CREDIT REFUND_DEBIT CHARGEBACK_DEBIT PAYOUT_DEBIT ADJUSTMENT @@schema("billing") }
-enum LedgerStatus { PENDING AVAILABLE SETTLED                                          @@schema("billing") }
-enum PayoutStatus { REQUESTED PROCESSING PAID FAILED                                   @@schema("billing") }
-
-model LedgerEntry {
-  id          String       @id @default(cuid())
-  producerId  String       // → producer.Producer
-  orderId     String?      // → commerce.Order
-  type        LedgerType
-  status      LedgerStatus @default(PENDING) // PENDING = em liberação (janela 7d)
-  amountCents Int          // crédito (+) / débito (−)
-  availableAt DateTime?    // paidAt + 7d → quando vira AVAILABLE
-  createdAt   DateTime     @default(now())
-
-  @@index([producerId, status])
-  @@schema("billing")
-}
-
-model Payout {
-  id                String       @id @default(cuid())
-  producerId        String       // → producer.Producer
-  amountCents       Int
-  status            PayoutStatus @default(REQUESTED)
-  method            String       // pix
-  gatewayTransferId String?      @unique
-  requestedAt       DateTime     @default(now())
-  processedAt       DateTime?
-
-  @@index([producerId, status])
-  @@schema("billing")
-}
-
-model PlatformPlan {
-  id              String   @id @default(cuid())
-  name            String   @unique // Free, Pro, Scale...
-  monthlyFeeCents Int      @default(0)
-  takeRatePercent Decimal  @db.Decimal(5, 2) // % por venda
-  perSaleFeeCents Int      @default(0) // taxa fixa por venda (ex.: R$1 no Free)
-  active          Boolean  @default(true)
-  // recursos liberados pelo plano (mensalidade reduz % E libera recursos)
-  customDomainEnabled Boolean @default(false)
-  teamSeats           Int     @default(1)
-  advancedAnalytics   Boolean @default(false)
-  marketplaceFeatured Boolean @default(false) // destaque na vitrine central
-
-  subscriptions ProducerPlatformSubscription[]
-
-  @@schema("billing")
-}
-
-model ProducerPlatformSubscription {
-  producerId       String       @id // → producer.Producer (1 produtor : 1 plano ativo)
-  planId           String
-  plan             PlatformPlan @relation(fields: [planId], references: [id])
-  gateway          String
-  gatewaySubId     String?      @unique
-  status           String       // active | past_due | canceled
-  currentPeriodEnd DateTime?
-  createdAt        DateTime     @default(now())
-  updatedAt        DateTime     @updatedAt
-
-  @@index([planId])
-  @@schema("billing")
-}
-
-// #############################################################################
-//  LEARNING — matrícula, progresso, tentativas de quiz, certificado
-// #############################################################################
-
-enum EnrollmentStatus { ACTIVE EXPIRED REVOKED            @@schema("learning") }
-enum EnrollmentSource { PURCHASE MANUAL GIFT SUBSCRIPTION @@schema("learning") }
-enum CompletionSource { MANUAL AUTO                       @@schema("learning") }
-
-model Enrollment {
-  id              String           @id @default(cuid())
-  userId          String           // → auth.User (identidade global)
-  productId       String           // → catalog.Product (curso)
-  producerId      String           // → producer.Producer (escopo da área de membros)
-  status          EnrollmentStatus @default(ACTIVE)
-  source          EnrollmentSource @default(PURCHASE)
-  orderId         String?          // → commerce.Order
-  progressPercent Int              @default(0)
-  expiresAt       DateTime?        // null = vitalício
-  startedAt       DateTime?
-  completedAt     DateTime?
-  createdAt       DateTime         @default(now())
-
-  lessonProgress LessonProgress[]
-  quizAttempts   QuizAttempt[]
-
-  @@unique([userId, productId])
-  @@index([producerId])
-  @@index([userId, status])
-  @@schema("learning")
-}
-
-model LessonProgress {
-  id           String            @id @default(cuid())
-  enrollmentId String
-  enrollment   Enrollment        @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
-  userId       String            // → auth.User
-  lessonId     String            // → catalog.Lesson
-  completed    Boolean           @default(false)
-  source       CompletionSource?
-  watchedSecs  Int               @default(0)
-  completedAt  DateTime?
-  updatedAt    DateTime          @updatedAt
-
-  @@unique([enrollmentId, lessonId])
-  @@index([userId])
-  @@schema("learning")
-}
-
-model QuizAttempt {
-  id           String     @id @default(cuid())
-  enrollmentId String
-  enrollment   Enrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
-  userId       String     // → auth.User
-  quizId       String     // → catalog.Quiz
-  score        Int        // %
-  passed       Boolean
-  answers      Json
-  createdAt    DateTime   @default(now())
-
-  @@index([enrollmentId])
-  @@index([quizId])
-  @@schema("learning")
-}
-
-model Certificate {
-  id         String   @id @default(cuid())
-  userId     String   // → auth.User
-  productId  String   // → catalog.Product
-  producerId String   // → producer.Producer
-  code       String   @unique // verificação pública: /certificado/:code
-  issuedAt   DateTime @default(now())
-  pdfUrl     String?
-
-  @@unique([userId, productId])
-  @@index([code])
-  @@schema("learning")
-}
-
-// #############################################################################
-//  ANALYTICS — eventos de funil + rollups diários (painel avançado)
-// #############################################################################
-
-enum FunnelStep { SALES_PAGE_VIEW CHECKOUT_STARTED PAYMENT_INITIATED PURCHASE REFUND @@schema("analytics") }
-
-model FunnelEvent {
-  id         String     @id @default(cuid())
-  producerId String     // → producer.Producer
-  productId  String?    // → catalog.Product
-  step       FunnelStep
-  sessionId  String?    // anônimo, liga as etapas do funil
-  userId     String?    // → auth.User (após login/compra)
-  orderId    String?    // → commerce.Order
-  createdAt  DateTime   @default(now())
-
-  @@index([producerId, step, createdAt])
-  @@index([productId, createdAt])
-  @@schema("analytics")
-}
-
-model ProductDailyStats {
-  id         String   @id @default(cuid())
-  producerId String   // → producer.Producer
-  productId  String   // → catalog.Product
-  date       DateTime @db.Date
-  views      Int      @default(0)
-  checkouts  Int      @default(0)
-  purchases  Int      @default(0)
-  refunds    Int      @default(0)
-  grossCents Int      @default(0)
-  netCents   Int      @default(0)
-
-  @@unique([productId, date])
-  @@index([producerId, date])
-  @@schema("analytics")
 }

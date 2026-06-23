@@ -2,8 +2,8 @@
 // RESEARCH Open Question 1 (RESOLVED): Nitro plugin support for async is
 // inconsistent, so db.$connect() is fired-and-forgotten via .then() rather than
 // awaited — env validation (the part that must block boot) runs synchronously.
-import { useEnv } from '~/server/shared/env'
-import { db } from '~/server/shared/db'
+import { useEnv } from '../shared/env'
+import { db } from '../shared/db'
 
 export default defineNitroPlugin(() => {
   // 1. Validate env synchronously — process.exit(1) on failure (D-16).

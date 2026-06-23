@@ -11,4 +11,11 @@ export default defineNuxtConfig({
   typescript: {
     typeCheck: false,
   },
+  experimental: {
+    // Disable typed pages: in Nuxt 4 the generated literal route-key generics
+    // cause TS2321 "excessive stack depth" in navigateTo/$fetch on this minimal
+    // app. We don't rely on route-literal type safety; turning it off keeps
+    // `nuxt typecheck` green with zero runtime impact.
+    typedPages: false,
+  },
 })

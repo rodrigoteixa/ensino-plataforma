@@ -1,7 +1,7 @@
 // Auth-specific typed errors. Each factory returns an AppError (D-15) with a
 // stable `code` and an HTTP-mappable `kind`. Domain/application layers return
 // these via err(...) instead of throwing.
-import type { AppError } from '~/server/shared/result'
+import type { AppError } from '../../../shared/result'
 
 export const AuthErrors = {
   passwordTooShort: (): AppError => ({

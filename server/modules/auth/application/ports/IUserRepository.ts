@@ -1,6 +1,6 @@
 // Port (application layer) — implemented by infra (PrismaUserRepository) and by
 // the in-memory fake used in unit tests. No Prisma types leak across this boundary.
-import type { UserEntity } from '~/server/modules/auth/domain/entities/User'
+import type { UserEntity } from '../../domain/entities/User'
 
 export interface IUserRepository {
   findByEmail(email: string): Promise<UserEntity | null>
