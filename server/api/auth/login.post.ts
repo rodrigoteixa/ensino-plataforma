@@ -1,0 +1,40 @@
+// POST /api/auth/login — AUTH-02 login slice.
+// Validates the body (allowlist email/password/rememberMe), runs LoginUseCase
+// wired with the Prisma repos, sets a fresh host-only session cookie on success,
+// returns { userId }. Errors map via resultToResponse (INVALID_CREDENTIALS -> 401).
+import { z } from 'zod'
+import { readValidatedBody } from 'h3'
+import { LoginUseCase } from '../../modules/auth/application/use-cases/LoginUseCase'
+import { PrismaUserRepository } from '../../modules/auth/infra/PrismaUserRepository'
+import { PrismaSessionRepository } from '../../modules/auth/infra/PrismaSessionRepository'
+import { setSessionCookie } from '../../modules/auth/infra/session-cookie'
+import { resultToResponse } from '../../shared/errors'
+
+// Allowlist body schema — unknown fields stripped by zod's default object parse.
+const LoginBody = z.object({
+  email: z.string().email(),
+  password: z.string().min(1),
+  rememberMe: z.boolean().optional().default(false),
+})
+
+const useCase = new LoginUseCase(new PrismaUserRepository(), new PrismaSessionRepository())
+
+export default defineEventHandler(async (event) => {
+  const body = await readValidatedBody(event, (raw) => LoginBody.parse(raw))
+
+  // Session scope = the resolved producer slug (null = platform root). Populated
+  // by the subdomain middleware (Plan 03); null for now.
+  const scope = event.context.producer?.slug ?? null
+
+  const result = await useCase.execute({
+    email: body.email,
+    password: body.password,
+    rememberMe: body.rememberMe,
+    scope,
+  })
+
+  // setSessionCookie runs ONLY on the ok branch — resultToResponse throws on err.
+  const { sessionToken, userId } = resultToResponse(result, event)
+  setSessionCookie(event, sessionToken, body.rememberMe)
+  return { userId }
+})
