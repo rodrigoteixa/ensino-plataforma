@@ -5,6 +5,11 @@
 import { createId } from '@paralleldrive/cuid2'
 import type { IUserRepository } from '~/server/modules/auth/application/ports/IUserRepository'
 import type { ISessionRepository } from '~/server/modules/auth/application/ports/ISessionRepository'
+import type {
+  IPasswordResetRepository,
+  PasswordResetRecord,
+} from '~/server/modules/auth/application/ports/IPasswordResetRepository'
+import type { IEmailSender } from '~/server/modules/auth/application/ports/IEmailSender'
 import type { UserEntity } from '~/server/modules/auth/domain/entities/User'
 import type { IProducerRepository } from '~/server/modules/producer/application/ports/IProducerRepository'
 import type { ProducerEntity } from '~/server/modules/producer/domain/entities/Producer'
@@ -92,6 +97,50 @@ export function makeProducer(overrides: Partial<ProducerEntity> = {}): ProducerE
     slug: 'loja-exemplo',
     isAnchor: false,
     status: 'APPROVED',
+    ...overrides,
+  }
+}
+
+export class FakePasswordResetRepository implements IPasswordResetRepository {
+  // Exposed for assertions: every row ever created, in order.
+  public created: Array<{ email: string; token: string; expiresAt: Date }> = []
+  private byToken = new Map<string, PasswordResetRecord>()
+
+  constructor(seed: PasswordResetRecord[] = []) {
+    for (const r of seed) this.byToken.set(r.token, { ...r })
+  }
+
+  async create(data: { email: string; token: string; expiresAt: Date }): Promise<void> {
+    this.created.push(data)
+    this.byToken.set(data.token, { ...data, usedAt: null })
+  }
+
+  async findByToken(token: string): Promise<PasswordResetRecord | null> {
+    const row = this.byToken.get(token)
+    return row ? { ...row } : null
+  }
+
+  async markUsed(token: string): Promise<void> {
+    const row = this.byToken.get(token)
+    if (row) row.usedAt = new Date()
+  }
+}
+
+/** Spy EmailSender — records every sendPasswordReset call for assertions. */
+export class SpyEmailSender implements IEmailSender {
+  public calls: Array<{ email: string; resetLink: string }> = []
+  async sendPasswordReset(email: string, resetLink: string): Promise<void> {
+    this.calls.push({ email, resetLink })
+  }
+}
+
+/** Convenience factory for a seeded password-reset record. */
+export function makeReset(overrides: Partial<PasswordResetRecord> = {}): PasswordResetRecord {
+  return {
+    email: 'existing@example.com',
+    token: createId(),
+    expiresAt: new Date(Date.now() + 60 * 60 * 1000),
+    usedAt: null,
     ...overrides,
   }
 }
