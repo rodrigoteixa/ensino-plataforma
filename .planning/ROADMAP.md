@@ -9,7 +9,7 @@
 
 ## Phases
 
-- [ ] **Phase 1: Foundation** - Nuxt 4 project scaffold, Clean Architecture layout, subdomain middleware, global auth (signup/login/reset/session-scope)
+- [x] **Phase 1: Foundation** - Nuxt 4 project scaffold, Clean Architecture layout, subdomain middleware, global auth (signup/login/reset/session-scope) (completed 2026-06-23)
 - [ ] **Phase 2: Producer Onboarding** - Public producer self-registration, KYC state machine mirrored via Asaas webhook, subdomain slug assignment, anchor brand setup
 - [ ] **Phase 3: Course Authoring & Moderation** - Producer creates and structures a course, submits for moderation, super-admin publishes; only PUBLISHED courses are sellable
 - [ ] **Phase 4: Checkout & Payments** - Student PIX checkout, idempotent signed webhook confirms payment, non-custody gateway split, 7-day guarantee window, refund handling
@@ -34,7 +34,7 @@
   4. A request to `<slug>.plataforma.com.br` resolves to the correct producer context; a request to an unknown slug returns an appropriate error
   5. A super-admin (`isPlatformAdmin = true`) can access admin routes that are rejected for regular users
 
-**Plans:** 3/4 plans executed
+**Plans:** 4/4 plans complete
 
   1. [ ] 01-01-PLAN.md — Walking Skeleton: scaffold + shared kernel + Prisma recut/migrate/seed + signup→dashboard slice (AUTH-01, AUTH-02)
   2. [ ] 01-02-PLAN.md — Login + session persistence + logout + rate limiting/lockout (AUTH-02, D-09)
@@ -131,7 +131,7 @@
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundation | 3/4 | In Progress|  |
+| 1. Foundation | 4/4 | Complete   | 2026-06-23 |
 | 2. Producer Onboarding | 0/? | Not started | - |
 | 3. Course Authoring & Moderation | 0/? | Not started | - |
 | 4. Checkout & Payments | 0/? | Not started | - |

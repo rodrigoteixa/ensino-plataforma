@@ -2,14 +2,14 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: Ready to execute
-last_updated: "2026-06-23T21:37:51.687Z"
+status: Phase complete — ready for verification
+last_updated: "2026-06-23T21:47:10.617Z"
 progress:
   total_phases: 6
-  completed_phases: 0
+  completed_phases: 1
   total_plans: 4
-  completed_plans: 3
-  percent: 0
+  completed_plans: 4
+  percent: 17
 ---
 
 # STATE — Plataforma de Ensino (multi-produtor)
@@ -33,13 +33,13 @@ progress:
 | Field | Value |
 |-------|-------|
 | **Current Phase** | 1 — Foundation |
-| **Current Plan** | 3 of 4 (plans 01, 02 complete) |
-| **Phase Status** | In Progress |
-| **Overall Progress** | 0/6 phases complete (2/4 Phase-1 plans) |
+| **Current Plan** | 4 of 4 (plans 01, 02, 03, 04 complete) |
+| **Phase Status** | Complete (all 4 plans executed; AUTH-01..05 + INFRA-01 code-complete) |
+| **Overall Progress** | 0/6 phases complete (4/4 Phase-1 plans) |
 
 ```
 Progress: [░░░░░░░░░░░░░░░░░░░░] 0%
-Phase: 01 (foundation) — EXECUTING [█████░░░░░] 50%
+Phase: 01 (foundation) — COMPLETE [██████████] 100%
 Plan: 4 of 4
 ```
 
@@ -71,6 +71,7 @@ Plan: 4 of 4
 | Phase 01 P01 | 18min | 4 tasks | 36 files |
 | Phase 01 P02 | 12min | 2 tasks | 8 files |
 | Phase 01 P03 | 6min | 2 tasks | 16 files |
+| Phase 1 P4 | 6min | 2 tasks | 18 files |
 
 ## Accumulated Context
 
@@ -143,3 +144,4 @@ Plan: 4 of 4
 - [Phase 01]: Plan 01-02 (login slice, AUTH-02): fresh cuid2 token per login (session fixation), dummy-hash verify on unknown email (no enumeration), in-memory IP+account rate limiter 5/15min + 15min lockout (D-09), reset-on-success
 - [Phase 01]: Rate-limit 429 via createError(429) directly (AppError.kind union not widened); rateLimiter.ts reusable for AUTH-03 reset in Plan 04
 - [Phase ?]: Plan 01-03 (multi-tenancy): 01.subdomain.ts host->producer (apex->anchor, reserved bypass, unknown 404) + event.context.producer/isApex; 02.session.ts cross-store scope rejection (AUTH-04); requireAdmin isPlatformAdmin gate (AUTH-05)
+- [Phase 01]: Plan 01-04 (password reset, AUTH-03): EmailSender port + env-driven factory (Console dev / Resend prod, D-10); reset token cuid2 1h single-use; request never enumerates accounts; reset endpoints rate-limited (D-09)

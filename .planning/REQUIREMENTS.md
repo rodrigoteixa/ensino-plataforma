@@ -11,7 +11,7 @@ Lean-cut scope: the fastest credible path to a first real sale. Course-only, PIX
 
 - [x] **AUTH-01**: Visitor can sign up with email and password
 - [x] **AUTH-02**: User can log in and the session persists across browser refresh
-- [ ] **AUTH-03**: User can reset their password via an email link
+- [x] **AUTH-03**: User can reset their password via an email link
 - [x] **AUTH-04**: Session is scoped to the active subdomain (producer store), with one global identity
 - [x] **AUTH-05**: Super-admin is identified via `isPlatformAdmin` and can access platform-admin routes
 
@@ -124,7 +124,7 @@ Which phases cover which requirements. Populated during roadmap creation.
 |-------------|-------|--------|
 | AUTH-01 | Phase 1 — Foundation | Complete |
 | AUTH-02 | Phase 1 — Foundation | Complete |
-| AUTH-03 | Phase 1 — Foundation | Pending |
+| AUTH-03 | Phase 1 — Foundation | Complete |
 | AUTH-04 | Phase 1 — Foundation | Complete |
 | AUTH-05 | Phase 1 — Foundation | Complete |
 | INFRA-01 | Phase 1 — Foundation | Complete |
