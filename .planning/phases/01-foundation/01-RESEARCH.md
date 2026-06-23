@@ -840,22 +840,25 @@ export class RequestPasswordResetUseCase {
 
 ---
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. **Nitro plugin async support**
    - What we know: Nitro plugin docs say the plugin function must be synchronous (`return void`)
    - What's unclear: Whether `async` plugins are silently supported (many community examples use async)
    - Recommendation: Test with an async plugin that awaits `db.$connect()` in Wave 0; if it fails, wrap in `.then()` fire-and-forget
+   - **RESOLVED:** Wrap `db.$connect()` in a `.then()` fire-and-forget fallback in `server/plugins/00.startup.ts` — implemented in Plan 01-01 Task 1 action.
 
 2. **Password reset token — cuid2 vs crypto.randomBytes**
    - What we know: Both are cryptographically safe; cuid2 generates URL-safe strings; crypto.randomBytes needs base64url encoding
    - What's unclear: Whether cuid2 tokens are URL-safe enough for use as query parameters
    - Recommendation: Use `cuid2` (already a dependency for IDs); it generates `[a-z0-9]` strings — URL-safe without encoding
+   - **RESOLVED:** Use cuid2 for reset tokens — it generates URL-safe `[a-z0-9]` strings requiring no encoding; implemented in Plan 01-04 (RequestPasswordResetUseCase, 1h expiry, single-use).
 
 3. **Producer stub in seed — `taxId` placeholder**
    - What we know: `Producer` model requires `taxId: String @unique`. A placeholder like `00000000000000` must be used for the stub anchor in Phase 1
    - What's unclear: Whether this stub record causes issues in Phase 2 when the real Português de Elite producer data is entered (unique constraint on taxId)
    - Recommendation: The seed upsert uses `where: { slug: 'portugues-de-elite' }` and `update: {}` — Phase 2 plan must include an explicit task to `update` the anchor producer with real fiscal data
+   - **RESOLVED:** Use placeholder taxId `00000000000000` in the Phase-1 seed; the upsert keys on `slug`, so Phase 2 must add an explicit task to update the anchor producer with real fiscal data — implemented and noted in Plan 01-01 Task 3.
 
 ---
 
