@@ -12,8 +12,8 @@ Lean-cut scope: the fastest credible path to a first real sale. Course-only, PIX
 - [x] **AUTH-01**: Visitor can sign up with email and password
 - [x] **AUTH-02**: User can log in and the session persists across browser refresh
 - [ ] **AUTH-03**: User can reset their password via an email link
-- [ ] **AUTH-04**: Session is scoped to the active subdomain (producer store), with one global identity
-- [ ] **AUTH-05**: Super-admin is identified via `isPlatformAdmin` and can access platform-admin routes
+- [x] **AUTH-04**: Session is scoped to the active subdomain (producer store), with one global identity
+- [x] **AUTH-05**: Super-admin is identified via `isPlatformAdmin` and can access platform-admin routes
 
 ### Producer Onboarding
 
@@ -65,7 +65,7 @@ Lean-cut scope: the fastest credible path to a first real sale. Course-only, PIX
 
 ### Platform & Deploy
 
-- [ ] **INFRA-01**: Subdomain middleware resolves host → producer and scopes the request/session
+- [x] **INFRA-01**: Subdomain middleware resolves host → producer and scopes the request/session
 - [ ] **INFRA-02**: Production deploy via Docker + Nginx + Certbot with wildcard DNS/SSL (Hostinger VPS)
 
 ## v2 Requirements
@@ -125,9 +125,9 @@ Which phases cover which requirements. Populated during roadmap creation.
 | AUTH-01 | Phase 1 — Foundation | Complete |
 | AUTH-02 | Phase 1 — Foundation | Complete |
 | AUTH-03 | Phase 1 — Foundation | Pending |
-| AUTH-04 | Phase 1 — Foundation | Pending |
-| AUTH-05 | Phase 1 — Foundation | Pending |
-| INFRA-01 | Phase 1 — Foundation | Pending |
+| AUTH-04 | Phase 1 — Foundation | Complete |
+| AUTH-05 | Phase 1 — Foundation | Complete |
+| INFRA-01 | Phase 1 — Foundation | Complete |
 | PROD-01 | Phase 2 — Producer Onboarding | Pending |
 | PROD-02 | Phase 2 — Producer Onboarding | Pending |
 | PROD-03 | Phase 2 — Producer Onboarding | Pending |

@@ -3,12 +3,12 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: Ready to execute
-last_updated: "2026-06-23T21:27:06.336Z"
+last_updated: "2026-06-23T21:37:51.687Z"
 progress:
   total_phases: 6
   completed_phases: 0
   total_plans: 4
-  completed_plans: 2
+  completed_plans: 3
   percent: 0
 ---
 
@@ -40,7 +40,7 @@ progress:
 ```
 Progress: [░░░░░░░░░░░░░░░░░░░░] 0%
 Phase: 01 (foundation) — EXECUTING [█████░░░░░] 50%
-Plan: 3 of 4
+Plan: 4 of 4
 ```
 
 ---
@@ -70,6 +70,7 @@ Plan: 3 of 4
 ---
 | Phase 01 P01 | 18min | 4 tasks | 36 files |
 | Phase 01 P02 | 12min | 2 tasks | 8 files |
+| Phase 01 P03 | 6min | 2 tasks | 16 files |
 
 ## Accumulated Context
 
@@ -129,15 +130,16 @@ Plan: 3 of 4
 | Field | Value |
 |-------|-------|
 | Last session | 2026-06-23 (Phase 1 execution) |
-| Last action | Completed 01-02-PLAN.md (login slice, AUTH-02) — Login/Logout use cases, login/logout routes, login page, in-memory rate limiter + lockout (D-09); 15/15 unit tests green, typecheck clean |
-| Next action | Execute 01-03-PLAN.md (subdomain middleware / AUTH-04) — or `docker compose up -d` to verify the live DB + browser cookie-persistence smoke for plans 01/02 |
+| Last action | Completed 01-03-PLAN.md (multi-tenancy + access control) — 01.subdomain.ts host->producer resolution (INFRA-01), 02.session.ts cross-store session rejection (AUTH-04), requireAdmin super-admin gate (AUTH-05), producer stub module (D-12); 26 new unit tests, full suite 41/41 green, typecheck clean |
+| Next action | Execute 01-04-PLAN.md (password reset / AUTH-03) — or `docker compose up -d` to verify the live DB + browser subdomain/cookie smoke for plans 01-03 |
 
 ---
 
 *State initialized: 2026-06-22*
-*Last updated: 2026-06-23 — Plan 01-02 (Login Slice) complete; AUTH-02 login return-path + D-09 rate limiting shipped (unit-tested, no live DB)*
+*Last updated: 2026-06-23 — Plan 01-03 (Multi-Tenancy & Access Control) complete; INFRA-01 + AUTH-04 + AUTH-05 shipped (unit-tested, no live DB)*
 
 ## Decisions
 
 - [Phase 01]: Plan 01-02 (login slice, AUTH-02): fresh cuid2 token per login (session fixation), dummy-hash verify on unknown email (no enumeration), in-memory IP+account rate limiter 5/15min + 15min lockout (D-09), reset-on-success
 - [Phase 01]: Rate-limit 429 via createError(429) directly (AppError.kind union not widened); rateLimiter.ts reusable for AUTH-03 reset in Plan 04
+- [Phase ?]: Plan 01-03 (multi-tenancy): 01.subdomain.ts host->producer (apex->anchor, reserved bypass, unknown 404) + event.context.producer/isApex; 02.session.ts cross-store scope rejection (AUTH-04); requireAdmin isPlatformAdmin gate (AUTH-05)
