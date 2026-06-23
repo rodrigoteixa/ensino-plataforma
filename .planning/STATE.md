@@ -3,12 +3,12 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: Ready to execute
-last_updated: "2026-06-23T21:18:09.382Z"
+last_updated: "2026-06-23T21:27:06.336Z"
 progress:
   total_phases: 6
   completed_phases: 0
   total_plans: 4
-  completed_plans: 1
+  completed_plans: 2
   percent: 0
 ---
 
@@ -33,14 +33,14 @@ progress:
 | Field | Value |
 |-------|-------|
 | **Current Phase** | 1 — Foundation |
-| **Current Plan** | 2 of 4 (plan 01 complete) |
+| **Current Plan** | 3 of 4 (plans 01, 02 complete) |
 | **Phase Status** | In Progress |
-| **Overall Progress** | 0/6 phases complete (1/4 Phase-1 plans) |
+| **Overall Progress** | 0/6 phases complete (2/4 Phase-1 plans) |
 
 ```
 Progress: [░░░░░░░░░░░░░░░░░░░░] 0%
-Phase: 01 (foundation) — EXECUTING [███░░░░░░░] 25%
-Plan: 2 of 4
+Phase: 01 (foundation) — EXECUTING [█████░░░░░] 50%
+Plan: 3 of 4
 ```
 
 ---
@@ -63,12 +63,13 @@ Plan: 2 of 4
 | Metric | Value |
 |--------|-------|
 | Phases complete | 0/6 |
-| Plans complete | 1/4 (Phase 1) |
-| Requirements shipped | 2/30 (AUTH-01, AUTH-02) |
-| Session count | 2 |
+| Plans complete | 2/4 (Phase 1) |
+| Requirements shipped | 2/30 (AUTH-01, AUTH-02 — login slice completes AUTH-02) |
+| Session count | 3 |
 
 ---
 | Phase 01 P01 | 18min | 4 tasks | 36 files |
+| Phase 01 P02 | 12min | 2 tasks | 8 files |
 
 ## Accumulated Context
 
@@ -128,10 +129,15 @@ Plan: 2 of 4
 | Field | Value |
 |-------|-------|
 | Last session | 2026-06-23 (Phase 1 execution) |
-| Last action | Completed 01-01-PLAN.md (Walking Skeleton) — scaffold, shared kernel, signup slice, schema recut, seed authored |
-| Next action | Execute 01-02-PLAN.md (or `docker compose up -d` to verify the live DB migration/seed for plan 01) |
+| Last action | Completed 01-02-PLAN.md (login slice, AUTH-02) — Login/Logout use cases, login/logout routes, login page, in-memory rate limiter + lockout (D-09); 15/15 unit tests green, typecheck clean |
+| Next action | Execute 01-03-PLAN.md (subdomain middleware / AUTH-04) — or `docker compose up -d` to verify the live DB + browser cookie-persistence smoke for plans 01/02 |
 
 ---
 
 *State initialized: 2026-06-22*
-*Last updated: 2026-06-23 — Plan 01-01 (Walking Skeleton) complete; AUTH-01 + write/read half of AUTH-02 shipped*
+*Last updated: 2026-06-23 — Plan 01-02 (Login Slice) complete; AUTH-02 login return-path + D-09 rate limiting shipped (unit-tested, no live DB)*
+
+## Decisions
+
+- [Phase 01]: Plan 01-02 (login slice, AUTH-02): fresh cuid2 token per login (session fixation), dummy-hash verify on unknown email (no enumeration), in-memory IP+account rate limiter 5/15min + 15min lockout (D-09), reset-on-success
+- [Phase 01]: Rate-limit 429 via createError(429) directly (AppError.kind union not widened); rateLimiter.ts reusable for AUTH-03 reset in Plan 04

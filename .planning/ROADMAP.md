@@ -34,7 +34,7 @@
   4. A request to `<slug>.plataforma.com.br` resolves to the correct producer context; a request to an unknown slug returns an appropriate error
   5. A super-admin (`isPlatformAdmin = true`) can access admin routes that are rejected for regular users
 
-**Plans:** 1/4 plans executed
+**Plans:** 2/4 plans executed
 
   1. [ ] 01-01-PLAN.md — Walking Skeleton: scaffold + shared kernel + Prisma recut/migrate/seed + signup→dashboard slice (AUTH-01, AUTH-02)
   2. [ ] 01-02-PLAN.md — Login + session persistence + logout + rate limiting/lockout (AUTH-02, D-09)
@@ -131,7 +131,7 @@
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundation | 1/4 | In Progress|  |
+| 1. Foundation | 2/4 | In Progress|  |
 | 2. Producer Onboarding | 0/? | Not started | - |
 | 3. Course Authoring & Moderation | 0/? | Not started | - |
 | 4. Checkout & Payments | 0/? | Not started | - |
