@@ -1,0 +1,29 @@
+# Local development PostgreSQL for the Plataforma de Ensino.
+# Usage:
+#   docker compose up -d
+#   cp .env.example .env   # then point DATABASE_URL at this service
+#   npm run db:migrate && npm run db:seed
+#
+# The Prisma DB user (default `postgres` superuser) has CREATEDB, which the
+# `prisma migrate dev` shadow database needs (01-RESEARCH.md Pitfall 5).
+services:
+  postgres:
+    image: postgres:16
+    container_name: ensino-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: ensino
+    ports:
+      - "5432:5432"
+    volumes:
+      - ensino-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d ensino"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  ensino-pgdata:

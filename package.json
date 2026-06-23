@@ -1,0 +1,36 @@
+{
+  "name": "ensino-plataforma",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Plataforma de Ensino (multi-produtor) — marketplace de cursos estilo Hotmart enxuto",
+  "scripts": {
+    "dev": "nuxt dev",
+    "build": "nuxt build",
+    "preview": "nuxt preview",
+    "postinstall": "nuxt prepare",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "db:migrate": "prisma migrate dev",
+    "db:seed": "tsx prisma/seed.ts",
+    "db:deploy": "prisma migrate deploy"
+  },
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
+  },
+  "dependencies": {
+    "@node-rs/argon2": "2.0.2",
+    "@paralleldrive/cuid2": "3.3.0",
+    "@prisma/client": "7.8.0",
+    "nuxt": "4.4.8",
+    "resend": "6.14.0",
+    "zod": "4.4.3"
+  },
+  "devDependencies": {
+    "@nuxt/test-utils": "4.0.3",
+    "prisma": "7.8.0",
+    "tsx": "4.22.4",
+    "typescript": "5.9.3",
+    "vitest": "4.1.9"
+  }
+}

@@ -1,0 +1,5 @@
+{
+  // Nuxt generates the real tsconfig under .nuxt/ after `nuxt prepare`.
+  // This root config simply extends it so editors and `tsc` pick up Nuxt's paths/types.
+  "extends": "./.nuxt/tsconfig.json"
+}
