@@ -61,14 +61,14 @@ describe('resolveProducer (decision over a fake repo)', () => {
   const store = makeProducer({ slug: 'loja-x', isAnchor: false })
   const repo = new FakeProducerRepository([anchor, store])
 
-  it('apex → resolves the anchor producer (D-04)', async () => {
+  it('apex → resolves the anchor producer (D-04), flagged viaApex', async () => {
     const outcome = await resolveProducer('lvh.me:3000', BASE, repo)
-    expect(outcome).toEqual({ kind: 'producer', producer: anchor })
+    expect(outcome).toEqual({ kind: 'producer', producer: anchor, viaApex: true })
   })
 
-  it('known slug → injects the matching producer', async () => {
+  it('known slug → injects the matching producer (not viaApex)', async () => {
     const outcome = await resolveProducer('loja-x.lvh.me:3000', BASE, repo)
-    expect(outcome).toEqual({ kind: 'producer', producer: store })
+    expect(outcome).toEqual({ kind: 'producer', producer: store, viaApex: false })
   })
 
   it('unknown slug → not-found (middleware maps this to a 404)', async () => {

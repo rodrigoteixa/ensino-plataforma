@@ -24,4 +24,9 @@ export const AuthErrors = {
     message: 'Authentication required',
     kind: 'UNAUTHORIZED',
   }),
+  forbidden: (): AppError => ({
+    code: 'FORBIDDEN',
+    message: 'You do not have permission to access this resource',
+    kind: 'FORBIDDEN',
+  }),
 } as const

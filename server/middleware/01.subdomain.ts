@@ -29,12 +29,18 @@ export default defineEventHandler(async (event) => {
   switch (outcome.kind) {
     case 'reserved':
       // Reserved subdomains bypass store resolution (D-05, threat T-03-05).
+      // Platform-root scope (isApex) so a null-scope session authenticates here.
+      event.context.isApex = true
       return
     case 'apex-no-anchor':
       // Apex with no anchor seeded yet → placeholder (Phase 2); do NOT 404.
+      event.context.isApex = true
       return
     case 'producer':
       event.context.producer = outcome.producer
+      // The anchor is injected on apex too; mark apex so the session middleware
+      // treats it as platform-root scope (null) rather than the anchor's slug.
+      event.context.isApex = outcome.viaApex
       return
     case 'not-found':
       throw createError({

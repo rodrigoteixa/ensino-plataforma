@@ -81,7 +81,7 @@ export interface ProducerLookup {
 
 export type ResolveOutcome<P> =
   | { kind: 'reserved' } // bypass — no producer context
-  | { kind: 'producer'; producer: P } // inject this producer
+  | { kind: 'producer'; producer: P; viaApex: boolean } // inject; viaApex = anchor on apex
   | { kind: 'apex-no-anchor' } // apex with no anchor seeded yet (placeholder)
   | { kind: 'not-found'; slug: string } // unknown store slug → caller throws 404
 
@@ -104,12 +104,14 @@ export async function resolveProducer<P extends { slug: string }>(
 
   if (resolution.kind === 'apex') {
     const anchor = await repo.findAnchor()
-    return anchor ? { kind: 'producer', producer: anchor } : { kind: 'apex-no-anchor' }
+    return anchor
+      ? { kind: 'producer', producer: anchor, viaApex: true }
+      : { kind: 'apex-no-anchor' }
   }
 
   // store
   const producer = await repo.findBySlug(resolution.slug!)
   return producer
-    ? { kind: 'producer', producer }
+    ? { kind: 'producer', producer, viaApex: false }
     : { kind: 'not-found', slug: resolution.slug! }
 }
